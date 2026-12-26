@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ZEITTAKT" />
+  <meta name="theme-color" content="#1A1D24" />
+  <title>ZEITTAKT</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231A1D24'/%3E%3Ccircle cx='90' cy='90' r='68' fill='none' stroke='%23D4A359' stroke-width='4'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%232D3342' stroke-width='2'/%3E%3Ccircle cx='90' cy='90' r='34' fill='none' stroke='%232D3342' stroke-width='2'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%23D4A359'/%3E%3Ccircle cx='90' cy='90' r='6' fill='%231A1D24'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231A1D24'/%3E%3Ccircle cx='90' cy='90' r='66' fill='none' stroke='%23D4A359' stroke-width='5'/%3E%3Ccircle cx='90' cy='90' r='48' fill='none' stroke='%232E3443' stroke-width='2.5'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%23D4A359'/%3E%3Ccircle cx='90' cy='90' r='6' fill='%231A1D24'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #1A1D24;
+      --surface: #232833;
+      --surface-2: #2C3240;
+      --border: #353C4D;
+      --gold: #D4A359;
+      --gold-soft: rgba(212, 163, 89, 0.16);
+      --cream: #F7F3EB;
+      --muted: #9BA3B4;
+      --danger: #D95B5B;
+      --ok: #3FA66C;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(14px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(26, 29, 36, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--cream);
+    }
+
+    .brand-title span {
+      color: var(--gold);
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    .quick-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .id-form {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .id-form span {
+      padding-left: 9px;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .id-input {
+      width: 58px;
+      background: transparent;
+      border: none;
+      color: var(--cream);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .id-input::placeholder {
+      color: #656E82;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: var(--surface-2);
+    }
+
+    .id-go {
+      border: none;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      color: var(--gold);
+    }
+
+    /* Main container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 163, 89, 0.4);
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    /* Vinyl + Play Button */
+    .vinyl-wrap {
+      position: relative;
+      width: 214px;
+      height: 214px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0 16px;
+    }
+
+    .vinyl-disc {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #1A1D24 0 34%, transparent 34%),
+        repeating-radial-gradient(circle at center, #20242E 0 2px, #171A21 2px 5px);
+      border: 2px solid rgba(212, 163, 89, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(0, 0, 0, 0.7);
+      animation: spin 4.2s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 20deg,
+        transparent 0deg 65deg,
+        rgba(247, 243, 235, 0.07) 80deg 105deg,
+        transparent 125deg 245deg,
+        rgba(247, 243, 235, 0.05) 265deg 285deg,
+        transparent 305deg 360deg
+      );
+      pointer-events: none;
+    }
+
+    .vinyl-wrap.is-playing .vinyl-disc {
+      animation-play-state: running;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .play-btn {
+      position: relative;
+      z-index: 2;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 3px solid var(--cream);
+      background: var(--gold);
+      color: var(--bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .play-btn:active {
+      transform: scale(0.93);
+    }
+
+    .play-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .play-btn svg {
+      width: 42px;
+      height: 42px;
+      fill: currentColor;
+    }
+
+    .play-btn.is-play svg {
+      margin-left: 5px;
+    }
+
+    /* Progress bar */
+    .progress-area {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #14171D;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #C79244, #E5BC7B);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-line {
+      min-height: 22px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .status-line.ok { color: var(--ok); }
+    .status-line.err { color: var(--danger); }
+    .status-line.gold { color: var(--gold); }
+
+    /* Secondary controls */
+    .secondary-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-sec {
+      background: var(--surface-2);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-sec:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sec:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Optional Reveal Panel (matches physical card decade colors!) */
+    .reveal-box {
+      width: 100%;
+      margin-top: 14px;
+      border-radius: 18px;
+      padding: 18px 14px;
+      border: 2px solid rgba(247, 243, 235, 0.75);
+      color: var(--cream);
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .reveal-box.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal-artist {
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.95;
+    }
+
+    .reveal-year {
+      font-size: 2.7rem;
+      font-weight: 900;
+      line-height: 1.05;
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .reveal-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.25;
+      opacity: 0.96;
+    }
+
+    /* Welcome / Empty State */
+    .welcome-hint {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 320px;
+      margin: 6px auto 4px;
+    }
+
+    /* Big Bottom Scan Action */
+    .bottom-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      border-radius: 18px;
+      padding: 17px 18px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(212, 163, 89, 0.25);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .foot-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6F778B;
+      padding-bottom: 2px;
+    }
+
+    /* QR Scanner Modal */
+    .scanner-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 16, 20, 0.96);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: calc(16px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+    }
+
+    .scanner-modal.open {
+      display: flex;
+    }
+
+    .scanner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .scanner-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .scanner-close {
+      background: var(--surface-2);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .scanner-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    #qr-reader {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: #000;
+    }
+
+    #qr-reader video {
+      border-radius: 18px;
+      object-fit: cover;
+    }
+
+    .scanner-msg {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      max-width: 330px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title"><span>ZEIT</span>TAKT</div>
+      <div class="brand-sub">Hits · Jahre · Zeitstrahl</div>
+    </div>
+    <div class="quick-tools">
+      <form class="id-form" id="id-form" autocomplete="off">
+        <span>#</span>
+        <input class="id-input" id="id-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="042" aria-label="Kartennummer eingeben" />
+        <button class="icon-btn id-go" type="submit" title="Karte laden">OK</button>
+      </form>
+      <button class="icon-btn" id="random-btn" type="button" title="Zufällige Karte zum Testen">🎲</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage-card" aria-live="polite">
+      <div class="card-badge" id="card-badge">BEREIT</div>
+
+      <div class="vinyl-wrap" id="vinyl-wrap">
+        <div class="vinyl-disc"></div>
+        <button class="play-btn is-play" id="play-btn" type="button" disabled aria-label="Abspielen oder Pausieren">
+          <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </button>
+      </div>
+
+      <div class="progress-area">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="time-row">
+          <span id="time-cur">0:00</span>
+          <span id="time-dur">0:30</span>
+        </div>
+      </div>
+
+      <div class="status-line" id="status-line">
+        Scanne eine Spielkarte oder tippe oben rechts auf 🎲 zum Testen.
+      </div>
+
+      <div class="secondary-row">
+        <button class="btn-sec" id="replay-btn" type="button" disabled>↺ Von vorn</button>
+        <button class="btn-sec" id="reveal-btn" type="button" disabled>👁 Auflösung</button>
+      </div>
+
+      <div class="reveal-box" id="reveal-box">
+        <div class="reveal-artist" id="reveal-artist"></div>
+        <div class="reveal-year" id="reveal-year"></div>
+        <div class="reveal-title" id="reveal-title"></div>
+      </div>
+    </section>
+
+    <div class="bottom-actions">
+      <button class="btn-primary" id="scan-btn" type="button">
+        <span>📷</span>
+        <span>Karte scannen</span>
+      </button>
+      <div class="foot-note" id="deck-info">Lade Song-Datenbank...</div>
+    </div>
+  </main>
+
+  <!-- In-App QR Scanner Modal -->
+  <div class="scanner-modal" id="scanner-modal" role="dialog" aria-modal="true" aria-label="QR-Code-Scanner">
+    <div class="scanner-header">
+      <div class="scanner-title">QR-Code scannen</div>
+      <button class="scanner-close" id="scanner-close" type="button">Schließen</button>
+    </div>
+    <div class="scanner-body">
+      <div id="qr-reader"></div>
+      <div class="scanner-msg" id="scanner-msg">
+        Halte die QR-Seite der ZEITTAKT-Karte ruhig vor die Kamera.
+      </div>
+    </div>
+  </div>
+
+  <!-- Single persistent audio element for reliable iOS Safari playback -->
+  <audio id="zt-audio" playsinline preload="auto"></audio>
+
+  <!-- Lightweight QR scanner library (loaded async; native iPhone camera works even without it) -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DECADE_COLORS = {
+        "1950s": "#9E3B33",
+        "1960s": "#B88224",
+        "1970s": "#CE5828",
+        "1980s": "#78326C",
+        "1990s": "#1E7A78",
+        "2000s": "#275491",
+        "2010s": "#2B754B",
+        "2020s": "#B33252"
+      };
+
+      const PLAY_SVG = '<path d="M8 5.14v14l11-7-11-7z"/>';
+      const PAUSE_SVG = '<path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/>';
+
+      const els = {
+        audio: document.getElementById("zt-audio"),
+        cardBadge: document.getElementById("card-badge"),
+        vinylWrap: document.getElementById("vinyl-wrap"),
+        playBtn: document.getElementById("play-btn"),
+        playIcon: document.getElementById("play-icon"),
+        progressFill: document.getElementById("progress-fill"),
+        timeCur: document.getElementById("time-cur"),
+        timeDur: document.getElementById("time-dur"),
+        statusLine: document.getElementById("status-line"),
+        replayBtn: document.getElementById("replay-btn"),
+        revealBtn: document.getElementById("reveal-btn"),
+        revealBox: document.getElementById("reveal-box"),
+        revealArtist: document.getElementById("reveal-artist"),
+        revealYear: document.getElementById("reveal-year"),
+        revealTitle: document.getElementById("reveal-title"),
+        scanBtn: document.getElementById("scan-btn"),
+        scannerModal: document.getElementById("scanner-modal"),
+        scannerClose: document.getElementById("scanner-close"),
+        scannerMsg: document.getElementById("scanner-msg"),
+        idForm: document.getElementById("id-form"),
+        idInput: document.getElementById("id-input"),
+        randomBtn: document.getElementById("random-btn"),
+        deckInfo: document.getElementById("deck-info")
+      };
+
+      let songsById = new Map();
+      let songIds = [];
+      let currentCard = null;
+      let resolvedUrl = null;
+      let loadToken = 0;
+      let retryDone = false;
+      let qrScanner = null;
+      let scannerRunning = false;
+
+      function padId(raw) {
+        const cleaned = String(raw || "").trim().replace(/^#/, "");
+        if (!/^\d{1,4}$/.test(cleaned)) return null;
+        return cleaned.padStart(3, "0");
+      }
+
+      function parseCardIdFromText(text) {
+        if (!text) return null;
+        const s = String(text).trim();
+        // Match #042 or ?id=042 or ZT:042 or pure 042
+        let m = s.match(/#(\d{1,4})\b/);
+        if (m) return padId(m[1]);
+        m = s.match(/[?&]id=(\d{1,4})\b/i);
+        if (m) return padId(m[1]);
+        m = s.match(/^ZT:?(\d{1,4})$/i);
+        if (m) return padId(m[1]);
+        if (/^\d{1,4}$/.test(s)) return padId(s);
+        return null;
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${String(rem).padStart(2, "0")}`;
+      }
+
+      function setStatus(msg, cls = "") {
+        els.statusLine.textContent = msg;
+        els.statusLine.className = "status-line" + (cls ? " " + cls : "");
+      }
+
+      function setPlayingUI(isPlaying) {
+        els.vinylWrap.classList.toggle("is-playing", isPlaying);
+        els.playBtn.classList.toggle("is-play", !isPlaying);
+        els.playIcon.innerHTML = isPlaying ? PAUSE_SVG : PLAY_SVG;
+      }
+
+      function setBlindMediaSession(card) {
+        if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: `Karte #${card.id}`,
+              artist: "ZEITTAKT · Blind-Modus",
+              album: "Hör genau hin!"
+            });
+          } catch (_) {}
+        }
+      }
+
+      // JSONP fetch to Apple iTunes Lookup API (zero CORS issues, always fresh preview URL)
+      function fetchFreshPreviewUrl(trackId, timeoutMs = 4500) {
+        const cacheKey = `zt_prev_${trackId}`;
+        try {
+          const cached = sessionStorage.getItem(cacheKey);
+          if (cached) return Promise.resolve(cached);
+        } catch (_) {}
+
+        return new Promise((resolve) => {
+          const cbName = `__ztCb_${trackId}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+          let finished = false;
+          const script = document.createElement("script");
+
+          function cleanup() {
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          }
+
+          const timer = setTimeout(() => {
+            if (!finished) {
+              finished = true;
+              cleanup();
+              resolve(null);
+            }
+          }, timeoutMs);
+
+          window[cbName] = (data) => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            cleanup();
+            const url = data && data.results && data.results[0] && data.results[0].previewUrl;
+            if (url) {
+              try { sessionStorage.setItem(cacheKey, url); } catch (_) {}
+              resolve(url);
+            } else {
+              resolve(null);
+            }
+          };
+
+          script.onerror = () => {
+            if (!finished) {
+              finished = true;
+              clearTimeout(timer);
+              cleanup();
+              resolve(null);
+            }
+          };
+
+          script.src = `https://itunes.apple.com/lookup?id=${encodeURIComponent(trackId)}&country=DE&callback=${cbName}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function selectCard(rawId, updateHash = true) {
+        const id = padId(rawId);
+        if (!id || !songsById.has(id)) {
+          setStatus(`Karte #${rawId || "?"} nicht im Deck gefunden (001–${String(songIds.length).padStart(3, "0")}).`, "err");
+          return;
+        }
+
+        const token = ++loadToken;
+        const card = songsById.get(id);
+        currentCard = card;
+        retryDone = false;
+
+        // Stop previous audio & reset UI completely blind
+        els.audio.pause();
+        els.audio.removeAttribute("src");
+        els.audio.load();
+        setPlayingUI(false);
+        els.progressFill.style.width = "0%";
+        els.timeCur.textContent = "0:00";
+        els.timeDur.textContent = "0:30";
+
+        // Hide reveal box strictly
+        els.revealBox.classList.remove("visible");
+        els.revealBtn.textContent = "👁 Auflösung";
+        els.revealArtist.textContent = card.a;
+        els.revealYear.textContent = String(card.y);
+        els.revealTitle.textContent = card.t;
+        els.revealBox.style.background = DECADE_COLORS[card.d] || "#2C3240";
+
+        els.cardBadge.textContent = `KARTE #${card.id}`;
+        els.idInput.value = card.id;
+        els.playBtn.disabled = false;
+        els.replayBtn.disabled = false;
+        els.revealBtn.disabled = false;
+
+        if (updateHash && window.location.hash !== `#${card.id}`) {
+          try { history.replaceState(null, "", `#${card.id}`); } catch (_) { window.location.hash = card.id; }
+        }
+
+        // Immediate fallback URL so thumb-tap works synchronously on iOS Safari
+        resolvedUrl = card.p || null;
+        if (resolvedUrl) {
+          els.audio.src = resolvedUrl;
+          setStatus("Bereit – tippe auf ▶ zum Abspielen.", "gold");
+        } else {
+          setStatus("Lade Hörprobe...", "");
+        }
+
+        setBlindMediaSession(card);
+
+        // Background refresh via iTunes Lookup API for long-term link stability
+        if (card.tid) {
+          const fresh = await fetchFreshPreviewUrl(card.tid);
+          if (token !== loadToken) return;
+          if (fresh && fresh !== resolvedUrl) {
+            resolvedUrl = fresh;
+            // Only swap src if not already playing smoothly
+            if (els.audio.paused && els.audio.currentTime === 0) {
+              els.audio.src = fresh;
+            }
+          }
+          if (resolvedUrl) {
+            setStatus("Bereit – tippe auf ▶ zum Abspielen.", "gold");
+          } else {
+            setStatus("Keine Hörprobe verfügbar. Prüfe deine Internetverbindung.", "err");
+          }
+        }
+      }
+
+      function playCurrent(fromStart = false) {
+        if (!currentCard) return;
+        if (!els.audio.src && resolvedUrl) {
+          els.audio.src = resolvedUrl;
+        }
+        if (!els.audio.src) {
+          setStatus("Hörprobe wird noch geladen – bitte kurz erneut tippen.", "err");
+          return;
+        }
+        if (fromStart) {
+          try { els.audio.currentTime = 0; } catch (_) {}
+        }
+        setBlindMediaSession(currentCard);
+        const playPromise = els.audio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              setPlayingUI(true);
+              setStatus("Läuft (Blind-Modus) – Ohren spitzen!", "ok");
+            })
+            .catch(() => {
+              setPlayingUI(false);
+              setStatus("Bitte erneut auf ▶ tippen (iOS Audio-Freigabe).", "gold");
+            });
+        }
+      }
+
+      // Audio events
+      els.playBtn.addEventListener("click", () => {
+        if (!currentCard) return;
+        if (els.audio.paused) {
+          playCurrent(els.audio.ended);
+        } else {
+          els.audio.pause();
+          setPlayingUI(false);
+          setStatus("Pausiert.", "");
+        }
+      });
+
+      els.replayBtn.addEventListener("click", () => {
+        if (!currentCard) return;
+        playCurrent(true);
+      });
+
+      els.revealBtn.addEventListener("click", () => {
+        if (!currentCard) return;
+        const nowOpen = els.revealBox.classList.toggle("visible");
+        els.revealBtn.textContent = nowOpen ? "🙈 Verbergen" : "👁 Auflösung";
+      });
+
+      els.audio.addEventListener("timeupdate", () => {
+        const cur = els.audio.currentTime || 0;
+        const dur = isFinite(els.audio.duration) && els.audio.duration > 0 ? els.audio.duration : 30;
+        const pct = Math.min(100, (cur / dur) * 100);
+        els.progressFill.style.width = `${pct}%`;
+        els.timeCur.textContent = formatTime(cur);
+        els.timeDur.textContent = formatTime(dur);
+      });
+
+      els.audio.addEventListener("ended", () => {
+        setPlayingUI(false);
+        els.progressFill.style.width = "100%";
+        setStatus("Hörprobe beendet – tippe auf ↺ zum Wiederholen.", "gold");
+      });
+
+      els.audio.addEventListener("error", async () => {
+        if (!currentCard || retryDone) {
+          setPlayingUI(false);
+          setStatus("Audio konnte nicht geladen werden. Internet prüfen.", "err");
+          return;
+        }
+        retryDone = true;
+        try { sessionStorage.removeItem(`zt_prev_${currentCard.tid}`); } catch (_) {}
+        setStatus("Erneuere Audio-Link...", "");
+        const fresh = await fetchFreshPreviewUrl(currentCard.tid, 6000);
+        if (fresh) {
+          resolvedUrl = fresh;
+          els.audio.src = fresh;
+          setStatus("Link erneuert – tippe auf ▶ zum Abspielen.", "gold");
+        } else {
+          setStatus("Audio-Quelle aktuell nicht erreichbar.", "err");
+        }
+      });
+
+      // Manual ID form & random test button
+      els.idForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        els.idInput.blur();
+        selectCard(els.idInput.value);
+      });
+
+      els.randomBtn.addEventListener("click", () => {
+        if (!songIds.length) return;
+        const rnd = songIds[Math.floor(Math.random() * songIds.length)];
+        selectCard(rnd);
+      });
+
+      // QR Scanner Modal
+      async function stopScanner() {
+        if (qrScanner && scannerRunning) {
+          try { await qrScanner.stop(); } catch (_) {}
+          try { await qrScanner.clear(); } catch (_) {}
+        }
+        scannerRunning = false;
+        els.scannerModal.classList.remove("open");
+      }
+
+      async function openScanner() {
+        // Pause current song while scanning next card
+        if (!els.audio.paused) {
+          els.audio.pause();
+          setPlayingUI(false);
+        }
+
+        els.scannerModal.classList.add("open");
+
+        if (typeof Html5Qrcode === "undefined") {
+          els.scannerMsg.textContent =
+            "In-App-Scanner nicht geladen (offline?). Tipp: Scanne die Karte einfach direkt mit der normalen iPhone-Kamera!";
+          return;
+        }
+
+        els.scannerMsg.textContent = "Starte Rückkamera...";
+        try {
+          qrScanner = new Html5Qrcode("qr-reader");
+          await qrScanner.start(
+            { facingMode: "environment" },
+            { fps: 12, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 },
+            (decodedText) => {
+              const foundId = parseCardIdFromText(decodedText);
+              if (foundId && songsById.has(foundId)) {
+                stopScanner().then(() => selectCard(foundId));
+              } else {
+                els.scannerMsg.textContent = "Kein gültiger ZEITTAKT-Code erkannt – bitte erneut versuchen.";
+              }
+            },
+            () => {}
+          );
+          scannerRunning = true;
+          els.scannerMsg.textContent = "Halte die QR-Seite der ZEITTAKT-Karte ruhig in den Rahmen.";
+        } catch (err) {
+          scannerRunning = false;
+          els.scannerMsg.textContent =
+            "Kamera-Zugriff nicht möglich (HTTPS & Kamera-Freigabe prüfen). Alternativ direkt mit der iPhone-Kamera-App scannen!";
+        }
+      }
+
+      els.scanBtn.addEventListener("click", openScanner);
+      els.scannerClose.addEventListener("click", stopScanner);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && scannerRunning) stopScanner();
+      });
+
+      // Hash / URL routing (native iPhone camera scans open .../#042)
+      function checkUrlForCard() {
+        const fromHash = parseCardIdFromText(window.location.hash);
+        const fromSearch = parseCardIdFromText(window.location.search);
+        const target = fromHash || fromSearch;
+        if (target && songsById.has(target)) {
+          selectCard(target, false);
+        }
+      }
+
+      window.addEventListener("hashchange", checkUrlForCard);
+
+      // Boot: Load songs.json
+      async function init() {
+        try {
+          const resp = await fetch("songs.json", { cache: "no-cache" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const list = await resp.json();
+          for (const item of list) {
+            songsById.set(item.id, item);
+            songIds.push(item.id);
+          }
+          els.deckInfo.textContent = `Deck geladen: ${songIds.length} verifizierte Songs (1953–2026)`;
+          checkUrlForCard();
+        } catch (err) {
+          els.deckInfo.textContent = "Fehler beim Laden von songs.json";
+          setStatus("songs.json konnte nicht geladen werden (über Webserver/GitHub Pages öffnen).", "err");
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
